@@ -32,13 +32,8 @@ GitHub's 100 MB per-file limit.
 
 ## Results reported in the manuscript
 
-All results come from the rerun of 8 December 2026 on the revised annotations
-(`results/v3/`). Earlier results (v1, v2) were removed from the working tree
-and remain only in the git history; **none of their numbers appear in the
-manuscript.**
-
 Pooled held-out test set (76 images, 1,159 instances), mean ± SD over seeds
-42, 43 and 44. Source: [`results/v3/tables/v2_tables_seeds.json`](results/v3/tables/v2_tables_seeds.json).
+42, 43 and 44. Source: [`results/tables/ap_tables_seeds.json`](results/tables/ap_tables_seeds.json).
 
 | Model | Box mAP@0.50 | Box mAP@0.50:0.95 | Mask mAP@0.50 | Mask mAP@0.50:0.95 |
 |---|---|---|---|---|
@@ -53,7 +48,7 @@ The JSON holds every per-seed, per-treatment value behind Tables 3 and 4 and
 Fig. 4 of the manuscript.
 
 **Input-size comparison** (manuscript Table 5; details in
-[`results/v3/EXTRA_RUNS.md`](results/v3/EXTRA_RUNS.md)). Mask R-CNN at
+[`results/input_size_comparison.md`](results/input_size_comparison.md)). Mask R-CNN at
 480/640 px (seeds 42-44, flip and colour augmentation) reaches mask
 mAP@0.50:0.95 0.406 ± 0.003 but finds no pores; at 1280 px (seed 42 only)
 YOLOv8s-seg, YOLO26s-seg and Mask R-CNN reach 0.438, 0.441 and 0.459.
@@ -62,42 +57,35 @@ YOLOv8s-seg, YOLO26s-seg and Mask R-CNN reach 0.438, 0.441 and 0.459.
 
 ```
 configs/
-  data_v2.yaml                     YOLO dataset config
-  data.yaml                        YOLO dataset config (v1, superseded)
+  data.yaml                        YOLO dataset config
 src/
-  data/build_v2_dataset.py         builds COCO + YOLO views from the Roboflow export
-  data/check_export.py             sanity-checks a new export against the previous one
+  data/build_dataset.py            builds COCO + YOLO views from the Roboflow export
+  data/check_export.py             sanity-checks an export against an earlier one
   data/check_pores.py              annotation density on added vs existing images
   train_maskrcnn_matched.py        Mask R-CNN training (resolution/augmentation flags,
                                    per-epoch checkpoints, configurable seed)
   select_maskrcnn_checkpoint.py    selects each Mask R-CNN run on validation mask AP
-  analysis/tables_v2_seeds.py      per-treatment AP, mean ± SD over seeds
-  train_maskrcnn_original.py       v1 Mask R-CNN training (superseded)
-  eval_maskrcnn.py                 v1 COCOeval on the test set (superseded)
-  evaluate_by_treatment.py         v1 control / drought subset metrics (superseded)
-  collect_yolo_seeds.py            v1 seed-variance summary (superseded)
+  analysis/tables_seeds.py         per-treatment AP, mean ± SD over seeds
 scripts/
-  run_queue_v3_rmedu07.sh          full rerun queue; on machine 1 it ran the YOLO seeds and
+  run_queue_rmedu07.sh             full run queue; on machine 1 it ran the YOLO seeds and
                                    Mask R-CNN s42-43, then handoff_guard stopped it
-  run_queue_v3_rmedu04.sh          rerun queue, second GPU (Mask R-CNN s44, 480/640 px runs)
-  run_queue_v3b_rmedu07.sh         analysis, 1280 px runs and their checkpoint selection
+  run_queue_rmedu04.sh             second GPU: Mask R-CNN s44 and the 480/640 px runs
+  run_queue_rmedu07_part2.sh       analysis, 1280 px runs and their checkpoint selection
   handoff_guard_rmedu07.sh         hands Mask R-CNN seed 44 over from the first GPU to the second
-  eval_phaseC_yolo_test.py         test-set scores of the 640 and 1280 px YOLO seed-42 runs
-  run_queue_v2.sh, run_queue_v1.sh earlier queues (superseded)
+  eval_yolo_1280_test.py           test-set scores of the 640 and 1280 px YOLO seed-42 runs
 figures/
-  v2/make_fig4_5_6_8.py            training curves, confusion matrices, PR/F1, AP by treatment
-  v2/make_fig7.py                  qualitative comparison montage
-  v2/export_fig10_counts.py        per-image and per-plant counts (CSV)
-  v2/make_fig10.py                 manual vs AI counts (per image) and density (per plant)
-  v2/export_pr_f1_csv.py           PR/F1 curves and confusion matrices (seed 42) as CSV/JSON
+  make_fig4_5_6_8.py               training curves, confusion matrices, PR/F1, AP by treatment
+  make_fig7.py                     qualitative comparison montage
+  export_fig10_counts.py           per-image and per-plant counts (CSV)
+  make_fig10.py                    manual vs AI counts (per image) and density (per plant)
+  export_pr_f1_csv.py              PR/F1 curves and confusion matrices (seed 42) as CSV/JSON
   Figure1_architecture.tex         workflow figure (TikZ)
-  Figure7_qualitative.tex, make_figure7_panels.py   v1 qualitative montage (superseded)
 results/
-  v3/tables/                       pooled and per-treatment AP for all seeds; 1280 px YOLO scores
-  v3/runs/                         per-run records: YOLO results.csv and args.yaml;
+  tables/                          pooled and per-treatment AP for all seeds; 1280 px YOLO scores
+  runs/                            per-run records: YOLO results.csv and args.yaml;
                                    Mask R-CNN config, training log and checkpoint selection
-  v3/figures/                      figure source data (counts, PR/F1, confusion) and figures
-  v3/EXTRA_RUNS.md                 input-size comparison
+  figures/                         figure source data (counts, PR/F1, confusion) and figures
+  input_size_comparison.md         input-size comparison
 ```
 
 ## Environment
@@ -116,18 +104,18 @@ ultralytics 8.4.104 on two machines with one RTX 3090 Ti (24 GB) each.
 1. Build the dataset views from the Roboflow export:
 
    ```bash
-   python src/data/build_v2_dataset.py
+   python src/data/build_dataset.py
    ```
 
-2. Train and select every model. The rerun was split over two GPUs:
+2. Train and select every model. The runs were split over two GPUs:
 
    ```bash
-   bash scripts/run_queue_v3_rmedu07.sh    # machine 1
-   bash scripts/run_queue_v3_rmedu04.sh    # machine 2
-   bash scripts/run_queue_v3b_rmedu07.sh   # machine 1, after seed 44 arrives
+   bash scripts/run_queue_rmedu07.sh    # machine 1
+   bash scripts/run_queue_rmedu04.sh    # machine 2
+   bash scripts/run_queue_rmedu07_part2.sh   # machine 1, after seed 44 arrives
    ```
 
-   On a single GPU, `run_queue_v3_rmedu07.sh` alone runs every step in sequence. The runs in the main
+   On a single GPU, `run_queue_rmedu07.sh` alone runs every step in sequence. The runs in the main
    comparison are `yolov8s_640_s{42,43,44}` and `yolo26s_640_s{42,43,44}`
    (640 px, up to 100 epochs, patience 30, Ultralytics `best.pt`) and
    `maskrcnn_orig800_s{42,43,44}` (800/1333 px, no augmentation, 30 epochs,
@@ -139,13 +127,13 @@ ultralytics 8.4.104 on two machines with one RTX 3090 Ti (24 GB) each.
 3. Tables and figures:
 
    ```bash
-   python src/analysis/tables_v2_seeds.py --device 0
-   python scripts/eval_phaseC_yolo_test.py
-   python figures/v2/export_pr_f1_csv.py
-   python figures/v2/make_fig4_5_6_8.py
-   python figures/v2/make_fig7.py
-   python figures/v2/export_fig10_counts.py
-   python figures/v2/make_fig10.py
+   python src/analysis/tables_seeds.py --device 0
+   python scripts/eval_yolo_1280_test.py
+   python figures/export_pr_f1_csv.py
+   python figures/make_fig4_5_6_8.py
+   python figures/make_fig7.py
+   python figures/export_fig10_counts.py
+   python figures/make_fig10.py
    ```
 
    Training curves, confusion matrices, PR/F1 curves, the qualitative montage
@@ -153,10 +141,10 @@ ultralytics 8.4.104 on two machines with one RTX 3090 Ti (24 GB) each.
    aggregate all three seeds.
 
 > **Paths are hard-coded** to the machines the runs were executed on
-> (`/home/rmedu-07/stomataAI`, `/home/rmedu-04/stomataAI`; older scripts
-> `/home/rmedu2026/stomataAI`). Scripts are committed as they ran, for
+> (`/home/rmedu-07/stomataAI`, `/home/rmedu-04/stomataAI`; some figure and
+> analysis scripts `/home/rmedu2026/stomataAI`). Scripts are committed as they ran, for
 > provenance. Edit the path constants at the top of each file, and `path:` in
-> `configs/data_v2.yaml`, before running elsewhere.
+> `configs/data.yaml`, before running elsewhere.
 
 ## Methodological notes
 
@@ -169,7 +157,7 @@ well before the end of training, so final-epoch evaluation would understate it.
 
 **YOLO optimizer.** The runs pass `optimizer=auto lr0=0.01`. With fewer than
 10,000 iterations, Ultralytics ignores `lr0` and uses AdamW with
-lr = 0.002 x 5 / (4 + nc) = 0.001429 (nc = 3, because `data_v2.yaml` also
+lr = 0.002 x 5 / (4 + nc) = 0.001429 (nc = 3, because `data.yaml` also
 lists the empty `stomata` class), decaying linearly to 1% of that value.
 
 **Seeds.** Each architecture is trained with seeds 42, 43 and 44. Differences

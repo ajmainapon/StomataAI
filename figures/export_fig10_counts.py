@@ -2,10 +2,10 @@
 
 make_fig10.py computes these counts but only plots them. This script reuses its
 exact functions (same model, confidence 0.25 and plant assignment; K is recomputed from the data)
-and writes four CSVs in the column format read by SAT_v2/source_figures/make_figures.py.
+and writes four CSVs in the column format read by the manuscript figure script (source_figures/make_figures.py).
 
 Run on the training server from the repo root:
-    python figures/v2/export_fig10_counts.py
+    python figures/export_fig10_counts.py
 Output: /home/rmedu2026/stomataAI/v2/figures/fig10_counts/*.csv
 """
 from __future__ import annotations

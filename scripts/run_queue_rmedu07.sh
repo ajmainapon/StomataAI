@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Full rerun on rmedu-07 (RTX 3090 Ti) with the revised Roboflow exports of 8 Dec 2026
-# (control v10, stress v2-last-dance). Same commands and hyper-parameters as
 # Mask R-CNN uses --workers 6 (12 workers exhausted the 30 GB RAM of rmedu-07: OOM kill 8 Dec 12:02).
-# run_queue_v2.sh; order changed so the experiments reported in the paper finish first:
+# Order chosen so the experiments in the main comparison finish first:
 #   B  (YOLO x 3 seeds) -> A0 (Mask R-CNN 800/1333 x 3 seeds) -> D -> paper analysis
 #   -> A (Mask R-CNN 480/640 x 3) -> C (1280 sweep) -> D -> analysis again
 set -u
@@ -17,7 +16,7 @@ LOGS=v2/logs
 mkdir -p "$LOGS" "$RUNS"
 stamp () { date "+%Y-%m-%d %H:%M:%S"; }
 note  () { echo "[$(stamp)] $*" | tee -a "$LOGS/queue.log"; }
-note "v3 queue started on $(hostname)"
+note "queue started on $(hostname)"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader | tee -a "$LOGS/queue.log"
 python -c "import torch,torchvision,ultralytics;print('torch',torch.__version__,'tv',torchvision.__version__,'ultralytics',ultralytics.__version__)" | tee -a "$LOGS/queue.log"
 
@@ -58,8 +57,8 @@ done; }
 
 analysis () {
   note "Analysis ($1)"
-  for S in "src/analysis/tables_v2_seeds.py --device 0" figures/v2/make_fig4_5_6_8.py figures/v2/make_fig7.py \
-           figures/v2/make_fig10.py figures/v2/export_fig10_counts.py; do
+  for S in "src/analysis/tables_seeds.py --device 0" figures/make_fig4_5_6_8.py figures/make_fig7.py \
+           figures/make_fig10.py figures/export_fig10_counts.py; do
     N=$(basename ${S%% *} .py)
     python "$REPO/$S" > "$LOGS/analysis_${1}_${N}.log" 2>&1 && note "  ok $N" || note "  FAILED $N"
   done; }
@@ -80,4 +79,4 @@ done
 mrcnn maskrcnn_m1280_s42 42 960 1280 1
 phase_D
 analysis all
-note "v3 queue finished"
+note "queue finished"

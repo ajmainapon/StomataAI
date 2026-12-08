@@ -1,4 +1,4 @@
-"""Tables 2 and 3 for v2 as mean +/- SD across seeds.
+"""AP tables as mean +/- SD across seeds.
 
 YOLO models are evaluated per treatment subset for every available seed.
 Mask R-CNN reuses each seed's cached Phase-D test predictions from its
@@ -23,9 +23,9 @@ from pycocotools.coco import COCO  # noqa: E402
 from pycocotools.cocoeval import COCOeval  # noqa: E402
 from ultralytics import YOLO  # noqa: E402
 
-V2 = "/home/rmedu2026/stomataAI/v2"
-YOLODATA = f"{V2}/data/yolo"
-OUT = f"{V2}/tables"
+BASE = "/home/rmedu2026/stomataAI/v2"
+YOLODATA = f"{BASE}/data/yolo"
+OUT = f"{BASE}/tables"
 os.makedirs(OUT, exist_ok=True)
 
 SEEDS = (42, 43, 44)
@@ -101,12 +101,12 @@ def main():
     raw = {m: {s: {} for s in SUBSETS} for m in MODELS}
     for seed in SEEDS:
         for model, sub in (("YOLOv8s-seg", "yolov8s"), ("YOLO26s-seg", "yolo26s")):
-            w = f"{V2}/runs/{sub}_640_s{seed}/weights/best.pt"
+            w = f"{BASE}/runs/{sub}_640_s{seed}/weights/best.pt"
             if not os.path.exists(w):
                 continue
             for s in SUBSETS:
                 raw[model][s][seed] = yolo_eval(w, s, f"{sub}{seed}{s}", args.device)
-        run = f"{V2}/runs/maskrcnn_orig800_s{seed}"
+        run = f"{BASE}/runs/maskrcnn_orig800_s{seed}"
         if os.path.exists(f"{run}/selection/selection_valid.json"):
             for s in SUBSETS:
                 raw["Mask R-CNN"][s][seed] = mrcnn_eval(run, s)
@@ -126,7 +126,7 @@ def main():
 
     disp = {"control": "Control", "stress": "Drought stress", "combined": "Combined"}
     print("=" * 96)
-    print("TABLE 2  box and mask AP by treatment subset, mean +/- SD across seeds (v2)")
+    print("TABLE 2  box and mask AP by treatment subset, mean +/- SD across seeds")
     print("=" * 96)
     print(f"{'Test subset':<16}{'Model':<14}{'Box@0.50':>14}{'Box@.50:.95':>14}"
           f"{'Mask@0.50':>14}{'Mask@.50:.95':>14}   n")
@@ -139,7 +139,7 @@ def main():
 
     print()
     print("=" * 96)
-    print("TABLE 3  class-specific mask AP@0.50:0.95, mean +/- SD across seeds (v2)")
+    print("TABLE 3  class-specific mask AP@0.50:0.95, mean +/- SD across seeds")
     print("=" * 96)
     print(f"{'Model':<14}{'Treatment':<16}{'Guard-cell':>14}{'Pore':>14}{'Macro':>14}   n")
     for m in MODELS:
@@ -148,8 +148,8 @@ def main():
             print(f"{m:<14}{disp[s]:<16}{cell(m,s,'guard'):>14}"
                   f"{cell(m,s,'pore'):>14}{cell(m,s,'mask_mAP'):>14}   {n}")
 
-    json.dump(raw, open(f"{OUT}/v2_tables_seeds.json", "w"), indent=2)
-    print(f"\nwrote {OUT}/v2_tables_seeds.json")
+    json.dump(raw, open(f"{OUT}/ap_tables_seeds.json", "w"), indent=2)
+    print(f"\nwrote {OUT}/ap_tables_seeds.json")
 
 
 if __name__ == "__main__":

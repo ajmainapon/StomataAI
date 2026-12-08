@@ -1,8 +1,0 @@
-path: /home/rmedu-07/stomataAI/v2/data/yolo
-train: /home/rmedu-07/stomataAI/v2/tables/combined_test.txt
-val: /home/rmedu-07/stomataAI/v2/tables/combined_test.txt
-test: /home/rmedu-07/stomataAI/v2/tables/combined_test.txt
-names:
-  0: stomata
-  1: guard
-  2: pore

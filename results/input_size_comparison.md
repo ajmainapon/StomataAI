@@ -3,7 +3,7 @@
 Reported in the manuscript as Table 5. Test-set scores on the combined test split (76 images).
 Mask R-CNN: checkpoint chosen on validation mask AP50:95, then scored on test.
 YOLO: best.pt (best epoch by box+mask mAP50-95 on validation), scored on test at the training image size
-(scripts/eval_phaseC_yolo_test.py -> tables/phaseC_yolo_test_seed42.json).
+(scripts/eval_yolo_1280_test.py -> tables/yolo_1280_test_seed42.json).
 
 | Run | Size | Ckpt | Box AP50 | Box AP50:95 | Mask AP50 | Mask AP50:95 | Guard mask AP | Pore mask AP |
 |---|---|---|---|---|---|---|---|---|

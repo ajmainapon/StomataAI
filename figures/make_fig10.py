@@ -1,4 +1,4 @@
-"""Figure 10 for v2: manual (ground-truth) versus AI stomatal counts.
+"""Figure 10: manual (ground-truth) versus AI stomatal counts.
 
 The manual count for an image is its number of annotated guard-cell complexes;
 the AI count is the number of guard-cell instances the model predicts. Both are
@@ -21,9 +21,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from ultralytics import YOLO  # noqa: E402
 
-V2 = "/home/rmedu2026/stomataAI/v2"
-OUT = f"{V2}/figures"
-MODEL = f"{V2}/runs/yolo26s_640_s42/weights/best.pt"
+BASE = "/home/rmedu2026/stomataAI/v2"
+OUT = f"{BASE}/figures"
+MODEL = f"{BASE}/runs/yolo26s_640_s42/weights/best.pt"
 CONF = 0.25
 GUARD_YOLO, GUARD_COCO = 1, 1        # class index in YOLO / category id in export
 
@@ -48,7 +48,7 @@ def plant_of(fname, treatment):
 
 def manual_counts(treatment):
     """Guard-cell annotations per image = the human count."""
-    p = f"{V2}/data/raw/{treatment}/test/_annotations.coco.json"
+    p = f"{BASE}/data/raw/{treatment}/test/_annotations.coco.json"
     d = json.load(open(p))
     cats = {c["id"]: c["name"] for c in d["categories"]}
     per = defaultdict(int)
@@ -62,7 +62,7 @@ def ai_counts(treatment, files):
     model = YOLO(MODEL)
     out = []
     for f in files:
-        path = f"{V2}/data/raw/{treatment}/test/{f}"
+        path = f"{BASE}/data/raw/{treatment}/test/{f}"
         r = model.predict(path, imgsz=640, conf=CONF, verbose=False)[0]
         n = 0
         if r.boxes is not None:

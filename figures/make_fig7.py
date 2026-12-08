@@ -1,7 +1,7 @@
-"""Figure 7 for v2: qualitative instance-segmentation comparison.
+"""Figure 7: qualitative instance-segmentation comparison.
 
-Rebuilds the full montage (5 columns x 2 treatment rows) from the v2 weights
-and the v2 locked test set. Mask R-CNN uses its validation-selected checkpoint.
+Rebuilds the full montage (5 columns x 2 treatment rows) from the trained weights
+and the locked test set. Mask R-CNN uses its validation-selected checkpoint.
 """
 from __future__ import annotations
 
@@ -22,12 +22,12 @@ from PIL import Image, ImageDraw  # noqa: E402
 from pycocotools import mask as mask_utils  # noqa: E402
 from ultralytics import YOLO  # noqa: E402
 
-V2 = "/home/rmedu2026/stomataAI/v2"
-OUT = f"{V2}/figures"
-MRCNN = f"{V2}/runs/maskrcnn_orig800_s42"
+BASE = "/home/rmedu2026/stomataAI/v2"
+OUT = f"{BASE}/figures"
+MRCNN = f"{BASE}/runs/maskrcnn_orig800_s42"
 YOLOW = {
-    "YOLOv8s-seg": f"{V2}/runs/yolov8s_640_s42/weights/best.pt",
-    "YOLO26s-seg": f"{V2}/runs/yolo26s_640_s42/weights/best.pt",
+    "YOLOv8s-seg": f"{BASE}/runs/yolov8s_640_s42/weights/best.pt",
+    "YOLO26s-seg": f"{BASE}/runs/yolo26s_640_s42/weights/best.pt",
 }
 
 CLASS_NAMES = {2: "guard", 3: "pore"}        # COCO ids in the eval ground truth
@@ -121,7 +121,7 @@ def main():
     for treat, info in chosen.items():
         tdir = "control" if treat == "control" else "stress"
         fname = info["file_name"].split("_", 1)[1]
-        path = f"{V2}/data/raw/{tdir}/test/{fname}"
+        path = f"{BASE}/data/raw/{tdir}/test/{fname}"
         img = Image.open(path)
         size = (info["width"], info["height"])
         anns = ann_by[info["id"]]

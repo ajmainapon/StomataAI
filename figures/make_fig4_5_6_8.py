@@ -1,4 +1,4 @@
-"""Regenerate the model figures on the v2 dataset.
+"""Regenerate the model figures.
 
   fig4  training / validation loss and validation mask AP, both YOLO models
   fig5  normalised detection confusion matrices
@@ -28,8 +28,8 @@ import numpy as np  # noqa: E402
 import yaml  # noqa: E402
 from ultralytics import YOLO  # noqa: E402
 
-V2 = "/home/rmedu2026/stomataAI/v2"
-OUT = f"{V2}/figures"
+BASE = "/home/rmedu2026/stomataAI/v2"
+OUT = f"{BASE}/figures"
 os.makedirs(OUT, exist_ok=True)
 
 BLUE, ORANGE, GREEN, INK = "#1f77b4", "#d95f02", "#2f7350", "#191c21"
@@ -52,7 +52,7 @@ def save(fig, name):
 
 
 def read_results(sub, seed=42):
-    rows = list(csv.DictReader(open(f"{V2}/runs/{sub}_640_s{seed}/results.csv")))
+    rows = list(csv.DictReader(open(f"{BASE}/runs/{sub}_640_s{seed}/results.csv")))
     def col(frag, exclude=None):
         k = next(k for k in rows[0]
                  if frag in k and (exclude is None or exclude not in k))
@@ -102,19 +102,19 @@ def figure4():
 
 # ------------------------------------------------------- val for 5 and 6 ----
 def subset_yaml():
-    d = f"{V2}/data/yolo/images/test"
+    d = f"{BASE}/data/yolo/images/test"
     files = sorted(os.path.join(d, f) for f in os.listdir(d) if f.endswith(".jpg"))
     lst = f"{OUT}/_test.txt"
     open(lst, "w").write("\n".join(files) + "\n")
     cfg = f"{OUT}/_test.yaml"
-    yaml.safe_dump({"path": f"{V2}/data/yolo", "train": lst, "val": lst,
+    yaml.safe_dump({"path": f"{BASE}/data/yolo", "train": lst, "val": lst,
                     "test": lst, "names": {0: "stomata", 1: "guard", 2: "pore"}},
                    open(cfg, "w"), sort_keys=False)
     return cfg
 
 
 def run_val(sub, cfg, device):
-    w = f"{V2}/runs/{sub}_640_s42/weights/best.pt"
+    w = f"{BASE}/runs/{sub}_640_s42/weights/best.pt"
     with contextlib.redirect_stdout(io.StringIO()):
         # plots=True is required: Ultralytics only populates confusion_matrix
         # when plotting is enabled, otherwise it stays all-zero.
@@ -199,7 +199,7 @@ def figure6(results):
 
 # ---------------------------------------------------------------- figure 8 --
 def figure8():
-    path = f"{V2}/tables/v2_tables_seeds.json"
+    path = f"{BASE}/tables/ap_tables_seeds.json"
     if not os.path.exists(path):
         print("  fig8 skipped: tables json not present")
         return

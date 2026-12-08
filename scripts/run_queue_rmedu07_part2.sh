@@ -16,7 +16,7 @@ RUNS=$ROOT/v2/runs
 LOGS=v2/logs
 stamp () { date "+%Y-%m-%d %H:%M:%S"; }
 note  () { echo "[$(stamp)] $*" | tee -a "$LOGS/queue.log"; }
-note "v3b queue started (seed 44 and Phase A run on rmedu-04)"
+note "queue part 2 started (seed 44 and Phase A run on rmedu-04)"
 
 phase_D () {
 for RUN in "$RUNS"/maskrcnn_*; do
@@ -33,8 +33,8 @@ done; }
 
 analysis () {
   note "Analysis ($1)"
-  for S in "src/analysis/tables_v2_seeds.py --device 0" figures/v2/make_fig4_5_6_8.py figures/v2/make_fig7.py \
-           figures/v2/make_fig10.py figures/v2/export_fig10_counts.py; do
+  for S in "src/analysis/tables_seeds.py --device 0" figures/make_fig4_5_6_8.py figures/make_fig7.py \
+           figures/make_fig10.py figures/export_fig10_counts.py; do
     N=$(basename ${S%% *} .py)
     python $REPO/$S > "$LOGS/analysis_${1}_${N}.log" 2>&1 && note "  ok $N" || note "  FAILED $N"
   done; }
@@ -44,7 +44,7 @@ S44=$RUNS/maskrcnn_orig800_s44/selection
 note "waiting for seed 44 from rmedu-04 ($S44)"
 until [ -f "$S44/selection_valid.json" ] && [ -f "$S44/selection_test.json" ] && [ -f "$RUNS/maskrcnn_orig800_s44/COPY_DONE" ]; do sleep 30; done
 note "seed 44 received"
-if [ -f v2/tables/v2_tables_seeds.json ] && [ v2/tables/v2_tables_seeds.json -nt "$RUNS/maskrcnn_orig800_s44/COPY_DONE" ]; then
+if [ -f v2/tables/ap_tables_seeds.json ] && [ v2/tables/ap_tables_seeds.json -nt "$RUNS/maskrcnn_orig800_s44/COPY_DONE" ]; then
   note "skip paper analysis (done)"
 else
   analysis paper
@@ -65,4 +65,4 @@ if [ ! -f "$OUT/final.pt" ]; then
       --epochs 30 --batch 1 --workers 6 --out "$OUT" > "$LOGS/maskrcnn_m1280_s42.log" 2>&1 && note "  ok" || note "  FAILED"
 fi
 phase_D
-note "v3b queue finished"
+note "queue part 2 finished"

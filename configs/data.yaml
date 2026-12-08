@@ -1,4 +1,6 @@
-path: /home/rmedu2026/stomataAI/baseline_data
+# YOLO dataset config for the 512-image annotated dataset used in the manuscript.
+# Built by src/data/build_dataset.py.
+path: /home/rmedu2026/stomataAI/v2/data/yolo
 train: images/train
 val: images/valid
 test: images/test

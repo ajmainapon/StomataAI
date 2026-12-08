@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Second GPU (rmedu-04, RTX 3090 Ti) for the 8 Dec 2026 rerun, to finish sooner.
-# Same data, code, versions and hyper-parameters as run_queue_v3_rmedu07.sh.
+# Same data, code, versions and hyper-parameters as run_queue_rmedu07.sh.
 #   1. Mask R-CNN 800/1333, no augmentation, seed 44 (paper) + Phase D selection
 #      -> its run folder (selection/, final.pt) is copied to rmedu-07 for the paper analysis
 #   2. Phase A: Mask R-CNN 480/640 augmented, seeds 42-44 + Phase D selection
@@ -17,11 +17,11 @@ LOGS=v2/logs
 mkdir -p "$LOGS" "$RUNS"
 stamp () { date "+%Y-%m-%d %H:%M:%S"; }
 note  () { echo "[$(stamp)] $*" | tee -a "$LOGS/queue.log"; }
-note "v3 queue (rmedu-04) started on $(hostname)"
+note "queue (rmedu-04) started on $(hostname)"
 nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader | tee -a "$LOGS/queue.log"
 python -c "import torch,torchvision,ultralytics;print('torch',torch.__version__,'tv',torchvision.__version__,'ultralytics',ultralytics.__version__)" | tee -a "$LOGS/queue.log"
 
-[ -f v2/data/yolo/data.yaml ] || { note "building dataset"; python "$REPO/src/data/build_v2_dataset.py" > "$LOGS/build.log" 2>&1 && note "  ok" || note "  FAILED build"; }
+[ -f v2/data/yolo/data.yaml ] || { note "building dataset"; python "$REPO/src/data/build_dataset.py" > "$LOGS/build.log" 2>&1 && note "  ok" || note "  FAILED build"; }
 
 mrcnn () { # $1 tag, $2 seed, $3 min, $4 max, $5 batch, rest extra args
   local OUT=$RUNS/$1; shift
@@ -49,4 +49,4 @@ phase_D
 note "HANDOFF READY maskrcnn_orig800_s44"
 for SEED in 42 43 44; do mrcnn maskrcnn_m640_s${SEED} $SEED 480 640 2; done
 phase_D
-note "v3 queue (rmedu-04) finished"
+note "queue (rmedu-04) finished"

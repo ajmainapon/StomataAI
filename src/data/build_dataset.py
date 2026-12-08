@@ -1,13 +1,12 @@
-"""Build the v2 dataset tree from the new Roboflow COCO export.
+"""Build the dataset tree from the Roboflow COCO export.
 
 Produces two views of the same data:
 
-  v2/data/raw/{control,stress}/{train,valid,test}/   COCO, consumed by Mask R-CNN
-  v2/data/yolo/{images,labels}/{train,valid,test}/   YOLO-seg, treatment-prefixed
+  <BASE>/data/raw/{control,stress}/{train,valid,test}/   COCO, consumed by Mask R-CNN
+  <BASE>/data/yolo/{images,labels}/{train,valid,test}/   YOLO-seg, treatment-prefixed
 
 Class indices follow the COCO category ids in the export (0 stomata, 1 guard,
-2 pore), which match the v1 data.yaml, so the trained-model class mapping is
-unchanged.
+2 pore), as listed in configs/data.yaml.
 """
 from __future__ import annotations
 
@@ -18,9 +17,9 @@ from collections import Counter
 from pathlib import Path
 
 SRC = Path("/home/rmedu2026/stomataAI/new_export")
-V2 = Path("/home/rmedu2026/stomataAI/v2")
-RAW = V2 / "data" / "raw"
-YOLO = V2 / "data" / "yolo"
+BASE = Path("/home/rmedu2026/stomataAI/v2")
+RAW = BASE / "data" / "raw"
+YOLO = BASE / "data" / "yolo"
 
 TREATMENTS = ("control", "stress")
 SPLITS = ("train", "valid", "test")
