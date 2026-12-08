@@ -9,6 +9,14 @@ Mask R-CNN (ResNet-50 FPN) — are trained three times each on identical
 image-level splits and evaluated on a common held-out test set, with average
 precision reported separately for guard-cell complexes and stomatal pores.
 
+![Experimental and computational workflow](docs/workflow.png)
+
+*Workflow (manuscript Fig. 1). (a) Water treatments and traits measured at
+harvest. (b) Leaf-surface impressions imaged at 400× and annotated with
+guard-cell-complex and pore masks. (c) Image-level split, training of three
+architectures with three seeds each, checkpoint selection on the validation
+set and final evaluation on the held-out test set.*
+
 ## Dataset
 
 Nail-polish impressions of the abaxial epidermis of chickpea variety
@@ -79,7 +87,8 @@ figures/
   export_fig10_counts.py           per-image and per-plant counts (CSV)
   make_fig10.py                    manual vs AI counts (per image) and density (per plant)
   export_pr_f1_csv.py              PR/F1 curves and confusion matrices (seed 42) as CSV/JSON
-  Figure1_architecture.tex         workflow figure (TikZ)
+docs/
+  workflow.png                     workflow figure (manuscript Fig. 1)
 results/
   tables/                          pooled and per-treatment AP for all seeds; 1280 px YOLO scores
   runs/                            per-run records: YOLO results.csv and args.yaml;
