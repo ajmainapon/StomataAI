@@ -172,6 +172,12 @@ counts on the test set (seed-42 YOLO26s-seg, confidence 0.25): R² = 0.451
 overcounts in both treatments (682 vs 602 and 363 vs 275), so these are
 associations, not evidence of interchangeability with manual counting.
 
+## License
+
+The code and the result files in this repository are released under the
+[MIT License](LICENSE). The imagery, annotations and trained weights are not
+part of this repository and are not covered by it.
+
 ## Citation
 
 Nashiha NJ, Apon AI, Afrin F, Arrafi MA, Hasan MM, Rahman MA, Kashem MA,
