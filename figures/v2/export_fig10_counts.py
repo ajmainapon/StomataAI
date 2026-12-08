@@ -1,7 +1,7 @@
 """Save the per-image and per-plant counts behind Figure 10 / the agreement table.
 
 make_fig10.py computes these counts but only plots them. This script reuses its
-exact functions (same model, confidence 0.25, plant assignment and K = 7.1107)
+exact functions (same model, confidence 0.25 and plant assignment; K is recomputed from the data)
 and writes four CSVs in the column format read by SAT_v2/source_figures/make_figures.py.
 
 Run on the training server from the repo root:
@@ -18,13 +18,16 @@ from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_fig10 as m  # noqa: E402
 
-K = 7.1107
+MANUAL_CONTROL_DENSITY = 90.17   # mm^-2, manual control mean (Fig. 2h)
 OUT = f"{m.OUT}/fig10_counts"
 NAMES = {"control": "control", "stress": "drought"}
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    ctrl = [c for _, c in m.manual_counts("control")]
+    K = MANUAL_CONTROL_DENSITY / (sum(ctrl) / len(ctrl))   # 7.1107 for the 2025 export, 7.0396 for 8 Dec 2026
+    print(f"K = {K:.4f} (mean annotated control count {sum(ctrl) / len(ctrl):.3f})")
     for treat, name in NAMES.items():
         pairs = m.manual_counts(treat)
         files = [f for f, _ in pairs]

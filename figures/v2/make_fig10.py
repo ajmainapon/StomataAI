@@ -83,7 +83,8 @@ def fit(x, y):
 
 
 def main():
-    K = 7.1107          # count -> density on the source scale (anchored to 90.17)
+    ctrl = [c for _, c in manual_counts("control")]
+    K = 90.17 / (sum(ctrl) / len(ctrl))   # count -> relative density, anchored to the manual control mean 90.17 mm^-2
     per_image, per_plant = {}, {}
 
     for treat, label in (("control", "Control"), ("stress", "Drought stress")):
