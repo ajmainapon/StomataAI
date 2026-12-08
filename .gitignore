@@ -39,3 +39,10 @@ env/
 # ---- os -------------------------------------------------------------------
 .DS_Store
 Thumbs.db
+
+# ---- per-run records -------------------------------------------------------
+# keep the small per-run records under results/ (the runs/ rule above drops them)
+!results/**/runs/
+# full-resolution qualitative montage (18 MB); the PDF is kept
+results/figures/fig7_qualitative.png
+!results/**/runs/*/train.log

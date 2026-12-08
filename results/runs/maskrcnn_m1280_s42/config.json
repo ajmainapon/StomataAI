@@ -1,0 +1,10 @@
+{
+  "seed": 42,
+  "min_size": 960,
+  "max_size": 1280,
+  "epochs": 30,
+  "batch": 1,
+  "workers": 6,
+  "no_augment": false,
+  "out": "/home/rmedu-07/stomataAI/v2/runs/maskrcnn_m1280_s42"
+}
